@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-import {FhevmTest} from "forge-fhevm/FhevmTest.sol";
+import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {BlindCircleSealedBidding} from "../src/BlindCircleSealedBidding.sol";
-import {FHE, euint64, eaddress, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
+import {euint64, eaddress, externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 
-contract BlindCircleSealedBiddingTest is FhevmTest {
+contract BlindCircleSealedBiddingTest is TestFhevm {
     BlindCircleSealedBidding internal auction;
 
     address internal constant ORGANIZER = address(0x0A11CE);
@@ -81,7 +81,7 @@ contract BlindCircleSealedBiddingTest is FhevmTest {
         _submit(ALICE, 100);
 
         (externalEuint64 encryptedBid, bytes memory proof) =
-            encryptUint64(200, ALICE, address(auction));
+            encryptUint64(200, address(auction), ALICE);
 
         vm.expectRevert(BlindCircleSealedBidding.AlreadySubmitted.selector);
         vm.prank(ALICE);
@@ -91,7 +91,7 @@ contract BlindCircleSealedBiddingTest is FhevmTest {
     function testNonMemberCannotSubmit() public {
         address outsider = address(0xBAD);
         (externalEuint64 encryptedBid, bytes memory proof) =
-            encryptUint64(200, outsider, address(auction));
+            encryptUint64(200, address(auction), outsider);
 
         vm.expectRevert(
             abi.encodeWithSelector(BlindCircleSealedBidding.NotMember.selector, outsider)
@@ -116,7 +116,7 @@ contract BlindCircleSealedBiddingTest is FhevmTest {
 
     function _submit(address member, uint64 discountBps) internal {
         (externalEuint64 encryptedBid, bytes memory proof) =
-            encryptUint64(discountBps, member, address(auction));
+            encryptUint64(discountBps, address(auction), member);
 
         vm.prank(member);
         auction.submitBid(encryptedBid, proof);
@@ -129,15 +129,7 @@ contract BlindCircleSealedBiddingTest is FhevmTest {
         handles[0] = discountHandle;
         handles[1] = winnerHandle;
 
-        assertTrue(FHE.isPubliclyDecryptable(euint64.wrap(discountHandle)));
-        assertTrue(FHE.isPubliclyDecryptable(eaddress.wrap(winnerHandle)));
-
-        uint256[] memory cleartexts = new uint256[](2);
-        cleartexts[0] = decrypt(euint64.wrap(discountHandle));
-        cleartexts[1] = uint256(uint160(decrypt(eaddress.wrap(winnerHandle))));
-
-        bytes memory encodedCleartexts = abi.encode(cleartexts);
-        bytes memory proof = buildDecryptionProof(handles, encodedCleartexts);
-        auction.revealResult(encodedCleartexts, proof);
+        (Plaintexts memory cleartexts, bytes memory proof) = decryptPublicWithSignatures(handles);
+        auction.revealResult(cleartexts.abiEncoded(), proof);
     }
 }
