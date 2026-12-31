@@ -2,5 +2,6 @@
 .env.local
 .vercel
 node_modules
+public/vendor
 .DS_Store
 npm-debug.log*

@@ -1,53 +1,49 @@
 # BlindCircle
 
-**Private rotating savings, designed for real communities.** BlindCircle is a hackathon prototype for the Zama track. Members submit sealed discount bids for a rotating savings pot. The repository now includes an initial Zama fhEVM contract that compares those bids while encrypted.
+**Private rotating savings, designed for real communities.** BlindCircle is a hackathon prototype for the BNB Privacy Hackathon (Zama track). Members submit sealed discount bids for a rotating savings pot. The smart contract compares those bids while encrypted using Zama fhEVM on BNB Smart Chain Testnet (chain ID `97`).
 
 ## What works in this repository
 
-- Responsive savings-circle dashboard with a three-member, interactive local demo.
-- Demo bidding and settlement: the highest entered discount wins; only the winner and payout are shown in the result.
-- Optional injected-wallet connection to read the current account address.
-- Vercel serverless health endpoint that verifies a Neon connection without returning credentials or writing user data.
-- Neon schema for public circle/cycle metadata. There are deliberately no columns for bid values, participant identities, or ciphertexts.
-- Initial Zama fhEVM sealed-bidding contract and Foundry tests under `contracts/`.
+- Responsive savings-circle dashboard that runs in **local demo mode** by default, and automatically switches to **live BNB Testnet mode** when `BLINDCIRCLE_CONTRACT_ADDRESS` is configured via `/api/config`.
+- Browser-side Zama FHE client (`src/chain-client.js`, bundled via `npm run build`) using `@zama-fhe/sdk` v3.10 and `viem` for encrypted `submitBid`, `closeBidding`, Zama KMS `decryptPublicValues`, and on-chain `revealResult`.
+- Wallet connection with automatic BNB Smart Chain Testnet (`97`) switching/adding.
+- Vercel serverless APIs:
+  - `/api/health` — checks Neon connectivity without exposing credentials (`200` with `connected` or `not_configured`; `503` if Neon is unreachable).
+  - `/api/config` — serves public runtime chain/contract config (`mode: "demo" | "live"`).
+  - `/api/circles` — metadata-only `GET`/`POST` endpoints for Neon (`circles` and `cycles`; deliberately no bid values, identities, or ciphertexts).
+- Zama fhEVM sealed-bidding contract, Foundry test suite (18 tests covering bidding, tie-breaks, deadline enforcement, invalid proofs, and constructor guards), and BNB Chain deploy script under `contracts/`.
+- GitHub Actions CI (`.github/workflows/ci.yml`) running Node tests, web build, and Foundry contract tests on every push and PR.
 
 ## Important prototype boundary
 
-The browser demo is **not FHE, not a blockchain transaction, and not financial software**. Demo bid values exist in browser memory so the animation can calculate a result. The generated demo receipt is not encrypted and is not sent to a chain. The new contract is a separate first implementation of encrypted bidding; it is not yet connected to the browser demo and does not custody or distribute funds. Do not deposit real funds or describe the end-to-end product as confidential.
-
-The connected-wallet button only requests an account from an injected EVM wallet; it does not switch networks, request signatures, or submit transactions.
+In **demo mode** (no `BLINDCIRCLE_CONTRACT_ADDRESS` set), the browser simulation is **not FHE, not a blockchain transaction, and not financial software**. In **live testnet mode**, bid encryption, comparison, and KMS-verified winner revelation run on BNB Smart Chain Testnet (`97`), but `BlindCircleSealedBidding.sol` still does **not** custody contributions or transfer/payout funds. Do not deposit real funds.
 
 ## Run locally
 
-Requires Node.js 20 or later. No frontend build or install is needed to run the demo:
+Requires Node.js 20 or later:
 
 ```sh
+npm install
+npm run build
+npm test
 npm start
 ```
 
-Open <http://localhost:3000>. Run the focused demo-engine tests with:
-
-```sh
-npm test
-```
+Open <http://localhost:3000>. To test against a deployed BNB Testnet contract locally, set `BLINDCIRCLE_CONTRACT_ADDRESS` (and optionally `BLINDCIRCLE_CHAIN_ID=97`) before running `npm start`.
 
 ## Neon and Vercel
 
-1. Create a free Neon project and copy its pooled connection string to `DATABASE_URL` in Vercel project settings. Keep it server-side; do not use a `NEXT_PUBLIC_` prefix.
+1. Create a free Neon project and copy its pooled connection string to `DATABASE_URL` in Vercel project settings. Keep it server-side only.
 2. Run `sql/schema.sql` in the Neon SQL editor.
-3. Deploy this repository to Vercel. `/api/health` reports whether the server can reach Neon; it never returns the connection string.
-4. Use Vercel's free Hobby plan for a personal hackathon demo, subject to current plan limits.
+3. Deploy this repository to Vercel (configured via `vercel.json` to run `npm run build` and serve `public/`).
+   - Without `DATABASE_URL`, `/api/health` returns `200` with `{ "status": "not_configured" }` and the app still works.
+   - Without `BLINDCIRCLE_CONTRACT_ADDRESS`, `/api/config` returns `{ "mode": "demo" }` and the app stays in local simulation mode.
 
-Without `DATABASE_URL`, the health endpoint returns `503` with a configuration message. The local demo still works.
+## Deploy to BNB Smart Chain Testnet
 
-## BNB testnet / Zama integration before launch
+1. Deploy `contracts/src/BlindCircleSealedBidding.sol` using `contracts/script/DeployBlindCircle.s.sol` (see [`contracts/README.md`](contracts/README.md) for the exact `forge script` command).
+2. Verify the contract on BscScan Testnet.
+3. Set `BLINDCIRCLE_CONTRACT_ADDRESS` (and `BLINDCIRCLE_CHAIN_ID=97`) in Vercel project settings and redeploy.
+4. Test with separate member wallets on BNB Testnet, inspect the transaction input data on BscScan to verify bids are ciphertexts, close bidding, and run `Decrypt & reveal winner`.
 
-This repository is **not deployed to BNB Chain**. Do not set `NEXT_PUBLIC_BLINDCIRCLE_ADDRESS` until all of the following are complete:
-
-1. Confirm the hackathon's supported network, Zama fhEVM version, deployment guide, and deadline on the official event page. The supplied event URL could not be fetched from this environment.
-2. Review and run the initial contract tests in `contracts/`, then integrate browser-side bid encryption using the official Zama SDK. Keep losing bid handles unauthorized for public decryption.
-3. Complete the economic and settlement design: fixed contributions, payout math, failed or missing contributions, refunds, cancellation, organizer powers, and encrypted payout accounting. Use a test token and testnet only.
-4. Deploy the contract to the hackathon-approved BNB testnet from a test wallet, verify the contract, then connect the UI to that network and deployed address.
-5. Test with separate wallets, inspect the chain to confirm bid inputs are ciphertexts, and disclose exactly which values become public after settlement.
-
-The BNB network, contract address, stablecoin, Zama relayer endpoint, and deployment credentials are intentionally not guessed or hard-coded. Never paste a wallet seed phrase or private key into this repository.
+The Zama testnet relayer (`https://relayer.testnet.zama.org`) requires no API key on BNB Testnet (`97`). Never paste or commit a wallet seed phrase or private key into this repository.
