@@ -43,7 +43,7 @@ The pinned dependencies and remappings are in `foundry.toml`. The tests use Zama
 
 ## BNB deployment
 
-The contract inherits `ZamaBscConfig`, which selects the Zama configuration for supported BNB networks. Do not deploy until the target network is confirmed against the current hackathon requirements and the official Zama network registry.
+The contract inherits `ZamaMultiChainConfig`, which selects the Zama configuration from `block.chainid`. This supports the local Foundry test environment and supported BNB networks without hard-coding protocol addresses. Do not deploy until the target network is confirmed against the current hackathon requirements and the official Zama network registry.
 
 Use a dedicated test wallet and testnet only. Never commit private keys, seed phrases, RPC secrets, or relayer credentials.
 
