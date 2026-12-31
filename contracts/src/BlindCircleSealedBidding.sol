@@ -153,14 +153,14 @@ contract BlindCircleSealedBidding is ZamaBscConfig {
     }
 
     /// @notice Verify the KMS proof and publish the winning discount and winner.
-    /// @dev The clear payload is abi.encode(uint256[2]) in this order: discount, winner address.
+    /// @dev The clear payload is ABI-encoded (uint64 discount, address winner), two 32-byte words.
     ///      The proof is checked against the exact encrypted handles stored by this contract.
     function revealResult(bytes calldata abiEncodedCleartexts, bytes calldata decryptionProof) external {
         if (phase != Phase.AwaitingReveal) {
             if (phase == Phase.Revealed) revert ResultAlreadyRevealed();
             revert ResultNotReady();
         }
-        if (abiEncodedCleartexts.length != 128) revert InvalidDecryptionPayload();
+        if (abiEncodedCleartexts.length != 64) revert InvalidDecryptionPayload();
 
         bytes32[] memory handles = new bytes32[](2);
         handles[0] = euint64.unwrap(_highestDiscountBps);
@@ -168,13 +168,8 @@ contract BlindCircleSealedBidding is ZamaBscConfig {
 
         FHE.checkSignatures(handles, abiEncodedCleartexts, decryptionProof);
 
-        uint256[] memory clearValues = abi.decode(abiEncodedCleartexts, (uint256[]));
-        if (clearValues.length != 2 || clearValues[0] > MAX_DISCOUNT_BPS || clearValues[1] > type(uint160).max) {
-            revert InvalidDecryptedResult();
-        }
-
-        uint64 clearDiscountBps = uint64(clearValues[0]);
-        address clearWinner = address(uint160(clearValues[1]));
+        (uint64 clearDiscountBps, address clearWinner) =
+            abi.decode(abiEncodedCleartexts, (uint64, address));
 
         if (clearDiscountBps > MAX_DISCOUNT_BPS) revert InvalidDecryptedResult();
         if (clearDiscountBps == 0) {
