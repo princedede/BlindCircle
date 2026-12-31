@@ -2,17 +2,11 @@
 src = "src"
 test = "test"
 out = "out"
-libs = ["lib", "dependencies"]
+libs = ["dependencies"]
 solc_version = "0.8.27"
 evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
-remappings = [
-  "forge-std/=dependencies/forge-std-1.11.0/src/",
-  "@fhevm/solidity/=dependencies/@fhevm-solidity-0.14.9/",
-  "encrypted-types/=dependencies/@encrypted-types-0.0.4/",
-  "forge-fhevm/=dependencies/@fhevm-forge-0.14.2/src/"
-]
 
 [dependencies]
 forge-std = "1.11.0"
