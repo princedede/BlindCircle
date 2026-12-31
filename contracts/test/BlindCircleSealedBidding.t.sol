@@ -2,6 +2,7 @@
 pragma solidity ^0.8.27;
 
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
+import {Plaintexts} from "@fhevm/forge/LibPlaintexts.sol";
 import {BlindCircleSealedBidding} from "../src/BlindCircleSealedBidding.sol";
 import {euint64, eaddress, externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 
