@@ -1,6 +1,6 @@
 # BlindCircle
 
-**Private rotating savings, designed for real communities.** BlindCircle is a hackathon prototype for the Zama track: members submit sealed discount bids for a rotating savings pot, and a future fhEVM contract will compare them without exposing losing bids.
+**Private rotating savings, designed for real communities.** BlindCircle is a hackathon prototype for the Zama track. Members submit sealed discount bids for a rotating savings pot. The repository now includes an initial Zama fhEVM contract that compares those bids while encrypted.
 
 ## What works in this repository
 
@@ -9,10 +9,11 @@
 - Optional injected-wallet connection to read the current account address.
 - Vercel serverless health endpoint that verifies a Neon connection without returning credentials or writing user data.
 - Neon schema for public circle/cycle metadata. There are deliberately no columns for bid values, participant identities, or ciphertexts.
+- Initial Zama fhEVM sealed-bidding contract and Foundry tests under `contracts/`.
 
 ## Important prototype boundary
 
-The browser demo is **not FHE, not a blockchain transaction, and not financial software**. Demo bid values exist in browser memory so the animation can calculate a result. The generated demo receipt is not encrypted and is not sent to a chain. Do not deposit real funds or describe the current demo as confidential. The hackathon pitch depends on replacing this simulation with Zama fhEVM ciphertext inputs, contract-side encrypted comparison, audited settlement logic, and a supported BNB testnet deployment.
+The browser demo is **not FHE, not a blockchain transaction, and not financial software**. Demo bid values exist in browser memory so the animation can calculate a result. The generated demo receipt is not encrypted and is not sent to a chain. The new contract is a separate first implementation of encrypted bidding; it is not yet connected to the browser demo and does not custody or distribute funds. Do not deposit real funds or describe the end-to-end product as confidential.
 
 The connected-wallet button only requests an account from an injected EVM wallet; it does not switch networks, request signatures, or submit transactions.
 
@@ -44,8 +45,8 @@ Without `DATABASE_URL`, the health endpoint returns `503` with a configuration m
 This repository is **not deployed to BNB Chain**. Do not set `NEXT_PUBLIC_BLINDCIRCLE_ADDRESS` until all of the following are complete:
 
 1. Confirm the hackathon's supported network, Zama fhEVM version, deployment guide, and deadline on the official event page. The supplied event URL could not be fetched from this environment.
-2. Implement and test the fhEVM contract with the event's supported Zama Solidity/relayer versions. The browser must encrypt bids using the official relayer SDK; the contract must validate external ciphertext proofs and compare encrypted rates. Keep losing bid handles unauthorized for public decryption.
-3. Define and test round membership, fixed contributions, tie-breaking, bid caps, refund/failure behavior, encrypted payout accounting, and the winning-result decryption authorization. Use a test token and testnet only.
+2. Review and run the initial contract tests in `contracts/`, then integrate browser-side bid encryption using the official Zama SDK. Keep losing bid handles unauthorized for public decryption.
+3. Complete the economic and settlement design: fixed contributions, payout math, failed or missing contributions, refunds, cancellation, organizer powers, and encrypted payout accounting. Use a test token and testnet only.
 4. Deploy the contract to the hackathon-approved BNB testnet from a test wallet, verify the contract, then connect the UI to that network and deployed address.
 5. Test with separate wallets, inspect the chain to confirm bid inputs are ciphertexts, and disclose exactly which values become public after settlement.
 
