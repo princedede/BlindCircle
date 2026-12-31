@@ -110,6 +110,17 @@ contract BlindCircleSealedBiddingTest is TestFhevm {
         auction.closeBidding();
     }
 
+    function testAnyoneCanCloseAfterDeadline() public {
+        _submit(ALICE, 100);
+        vm.warp(auction.biddingDeadline());
+
+        vm.prank(BOB);
+        auction.closeBidding();
+        _reveal();
+
+        assertEq(auction.winner(), ALICE);
+    }
+
     function testCannotReadResultHandlesBeforeClose() public {
         vm.expectRevert(BlindCircleSealedBidding.ResultNotReady.selector);
         auction.encryptedResultHandles();

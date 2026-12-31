@@ -8,9 +8,10 @@ import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 /// @notice Sealed discount bidding for one fixed-membership savings cycle.
 /// @dev This contract handles private bid comparison and result revelation only.
 ///      It does not custody contributions or transfer/payout funds.
-contract BlindCircleSealedBidding is ZamaBscConfig {
+contract BlindCircleSealedBidding is ZamaMultiChainConfig {
     uint64 public constant MAX_DISCOUNT_BPS = 2_000;
     uint256 public constant MINIMUM_BIDS_TO_CLOSE = 2;
+    uint256 public constant BIDDING_PERIOD = 1 days;
 
     enum Phase {
         Open,
@@ -24,7 +25,7 @@ contract BlindCircleSealedBidding is ZamaBscConfig {
     error DuplicateMember(address member);
     error NotOrganizer();
     error NotMember(address account);
-    error BiddingClosed();
+    error BiddingNotOpen();
     error AlreadySubmitted();
     error NotEnoughBids();
     error ResultNotReady();
@@ -39,6 +40,7 @@ contract BlindCircleSealedBidding is ZamaBscConfig {
     address public immutable organizer;
     uint64 public immutable cycleId;
     uint16 public immutable memberCount;
+    uint256 public immutable biddingDeadline;
 
     Phase public phase;
     uint16 public submittedCount;
@@ -50,11 +52,6 @@ contract BlindCircleSealedBidding is ZamaBscConfig {
 
     address public winner;
     uint64 public winningDiscountBps;
-
-    modifier onlyOrganizer() {
-        if (msg.sender != organizer) revert NotOrganizer();
-        _;
-    }
 
     modifier onlyMember() {
         if (!isMember[msg.sender]) revert NotMember(msg.sender);
@@ -68,6 +65,7 @@ contract BlindCircleSealedBidding is ZamaBscConfig {
         organizer = organizer_;
         cycleId = cycleId_;
         memberCount = uint16(members_.length);
+        biddingDeadline = block.timestamp + BIDDING_PERIOD;
 
         for (uint256 i; i < members_.length; ++i) {
             address member = members_[i];
@@ -90,7 +88,7 @@ contract BlindCircleSealedBidding is ZamaBscConfig {
         external
         onlyMember
     {
-        if (phase != Phase.Open) revert BiddingClosed();
+        if (phase != Phase.Open || block.timestamp >= biddingDeadline) revert BiddingNotOpen();
         if (hasSubmitted[msg.sender]) revert AlreadySubmitted();
 
         euint64 submitted = FHE.fromExternal(encryptedDiscountBps, inputProof);
@@ -124,9 +122,13 @@ contract BlindCircleSealedBidding is ZamaBscConfig {
     }
 
     /// @notice End bidding and authorize public decryption of only the winning result.
-    function closeBidding() external onlyOrganizer {
-        if (phase != Phase.Open) revert BiddingClosed();
-        if (submittedCount < MINIMUM_BIDS_TO_CLOSE) revert NotEnoughBids();
+    /// @dev Before the deadline only the organizer can close, with enough bids. After it, anyone can.
+    function closeBidding() external {
+        if (phase != Phase.Open) revert BiddingNotOpen();
+        if (block.timestamp < biddingDeadline) {
+            if (msg.sender != organizer) revert NotOrganizer();
+            if (submittedCount < MINIMUM_BIDS_TO_CLOSE) revert NotEnoughBids();
+        }
 
         phase = Phase.AwaitingReveal;
         FHE.makePubliclyDecryptable(_highestDiscountBps);
