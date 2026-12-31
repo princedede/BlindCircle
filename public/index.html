@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f4" />
+    <meta name="description" content="Private rotating savings circles, built for the people who make them work." />
+    <title>BlindCircle — savings, on your terms</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="BlindCircle home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>blindcircle<span class="brand-period">.</span></span>
+        </a>
+        <div class="workspace-switch">
+          <span class="workspace-icon">G</span>
+          <span class="workspace-name"><strong>Good Neighbors</strong><small>Community circle</small></span>
+          <span class="chevron">⌄</span>
+        </div>
+        <span class="nav-label">Workspace</span>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+          <a class="nav-item" href="#cycle"><span class="nav-icon">◌</span> Current cycle <span class="nav-count">07</span></a>
+          <a class="nav-item" href="#members"><span class="nav-icon">♧</span> Members</a>
+          <a class="nav-item" href="#activity"><span class="nav-icon">↗</span> Activity</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="privacy-card">
+            <div class="privacy-icon">✳</div>
+            <strong>Privacy by design</strong>
+            <p>In a live deployment, bids stay encrypted while the circle finds a winner.</p>
+            <a href="#how-it-works">How it works <span>↗</span></a>
+          </div>
+          <a class="nav-item settings" href="#settings"><span class="nav-icon">⚙</span> Settings</a>
+          <div class="profile">
+            <div class="avatar avatar-lavender">SK</div>
+            <span class="profile-name"><strong>Samira K.</strong><small>Circle organizer</small></span>
+            <button class="icon-button" aria-label="Profile options">···</button>
+          </div>
+        </div>
+      </aside>
+
+      <main id="overview" class="main">
+        <header class="topbar">
+          <div class="breadcrumb">Good Neighbors <span>/</span> <strong>Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="network-pill"><span class="chain-dot"></span> BNB Chain · preview</span>
+            <span class="neon-pill" id="neon-status" aria-live="polite"><span></span> Neon · checking</span>
+            <button class="connect-button" id="connect-wallet">Connect wallet <span>↗</span></button>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="demo-alert" role="note">
+            <span class="alert-icon">ⓘ</span>
+            <span><strong>Interactive prototype</strong> — this is a local simulation, not live FHE or a blockchain transaction. No funds move.</span>
+            <button class="alert-close" aria-label="Dismiss notice">×</button>
+          </div>
+
+          <section class="welcome-row">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR CIRCLE · EST. 2024</p>
+              <h1>Good morning, Samira <span class="wave">✳</span></h1>
+              <p class="welcome-copy">Small steps, shared together. Your circle is right on track.</p>
+            </div>
+            <button class="button-secondary" id="invite-button"><span>＋</span> Invite a member</button>
+          </section>
+
+          <section class="hero-card" aria-label="Current savings cycle">
+            <div class="hero-content">
+              <span class="hero-kicker"><span></span> CYCLE 07 · BIDDING OPEN</span>
+              <h2>A little closer,<br />every cycle.</h2>
+              <p>Six people. One shared goal. The next payout is just around the corner.</p>
+              <a href="#cycle" class="hero-link">View current cycle <span>→</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+              <div class="orbit orbit-three"></div>
+              <div class="hero-spark spark-one">✳</div><div class="hero-spark spark-two">✦</div>
+              <div class="hero-spark spark-three">·</div>
+              <div class="pot-visual"><span>$</span></div>
+              <div class="orbit-label label-top">EVERY TURN COUNTS</div>
+              <div class="orbit-label label-bottom">GROWING TOGETHER</div>
+            </div>
+            <div class="hero-footer"><span><span class="online-dot"></span> Circle is active</span><span>Next payout in <strong>2d 14h</strong></span></div>
+          </section>
+
+          <section class="stat-grid" aria-label="Circle summary">
+            <article class="stat-card">
+              <div class="stat-top"><span>Total circle pot</span><span class="stat-icon mint">◎</span></div>
+              <strong class="stat-value">$1,200<span>.00</span></strong>
+              <div class="stat-foot"><span class="trend-up">↗ 8.3%</span> <span>vs. last cycle</span></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Your contributions</span><span class="stat-icon lilac">↗</span></div>
+              <strong class="stat-value">$1,400<span>.00</span></strong>
+              <div class="stat-foot"><span class="positive">7 of 8</span> <span>cycles completed</span></div>
+            </article>
+            <article class="stat-card members-stat">
+              <div class="stat-top"><span>Circle members</span><span class="stat-icon peach">♧</span></div>
+              <div class="member-stat-row"><strong class="stat-value">06</strong><div class="avatar-stack"><span class="avatar avatar-peach">AK</span><span class="avatar avatar-blue">LM</span><span class="avatar avatar-pink">JT</span><span class="avatar avatar-green">+3</span></div></div>
+              <div class="stat-foot"><span>All members in good standing</span></div>
+            </article>
+          </section>
+
+          <div class="section-heading" id="cycle">
+            <div><p class="eyebrow">IN THIS CYCLE</p><h2>Your next turn, made fair.</h2></div>
+            <button class="text-button" id="cycle-details">Cycle details <span>↗</span></button>
+          </div>
+
+          <section class="cycle-grid">
+            <article class="panel bid-panel">
+              <div class="panel-heading">
+                <div class="heading-icon">◉</div>
+                <div><h3>Private bidding</h3><p>Offer a discount to receive the pot early</p></div>
+                <span class="live-badge"><i></i> OPEN</span>
+              </div>
+              <div class="bid-pot-row">
+                <div><span class="subtle-label">POT THIS CYCLE</span><strong>$1,200.00</strong></div>
+                <div class="deadline"><span class="subtle-label">BIDS CLOSE IN</span><strong>02d : 14h : 08m</strong></div>
+              </div>
+              <div class="bid-status" id="bid-status">
+                <span class="status-lock">⌑</span>
+                <span><strong>Your offer stays private</strong><small>In the live protocol, encrypted bids are compared without revealing losing offers.</small></span>
+                <span class="sealed-count" id="sealed-count">02 sealed</span>
+              </div>
+              <form id="bid-form" class="bid-form">
+                <label for="bid-rate">Your discount offer <span>Basis points (1–2,000)</span></label>
+                <div class="input-wrap"><input type="number" id="bid-rate" min="1" max="2000" step="1" placeholder="e.g. 250" required /><span>bps</span></div>
+                <div class="rate-hint"><span>Higher discounts are more competitive</span><span id="discount-estimate">250 bps = 2.50%</span></div>
+                <button class="button-primary" type="submit" id="submit-bid">Seal my offer <span>↗</span></button>
+              </form>
+              <div class="submitted-state hidden" id="submitted-state">
+                <span class="submitted-check">✓</span><span><strong>Your offer is sealed</strong><small id="receipt">Demo receipt created in this browser.</small></span><span class="submitted-lock">⌑</span>
+              </div>
+              <div class="panel-footnote"><span>⌑</span> Offer amounts stay hidden from other members until settlement.</div>
+            </article>
+
+            <article class="panel payout-panel">
+              <div class="panel-heading">
+                <div class="heading-icon payout-icon">↗</div>
+                <div><h3>Next in line</h3><p>The circle's next payout turn</p></div>
+              </div>
+              <div class="next-member">
+                <div class="avatar avatar-pink large-avatar">JT</div>
+                <div><strong>Jordan T.</strong><span>Member since cycle 01</span></div>
+                <span class="you-tag">YOU'RE #3</span>
+              </div>
+              <div class="payout-divider"></div>
+              <div class="payout-amount"><span class="subtle-label">ESTIMATED POT</span><strong>$1,200<span>.00</span></strong></div>
+              <div class="payout-meta"><span>Monthly contribution</span><strong>$200 / member</strong></div>
+              <div class="payout-meta"><span>Members paid</span><strong>5 of 6</strong></div>
+              <button class="button-soft" id="settle-button">Run demo settlement <span>→</span></button>
+              <p class="settle-caption">Simulates private comparison · no transaction</p>
+            </article>
+          </section>
+
+          <section class="lower-grid">
+            <article class="panel activity-panel" id="activity">
+              <div class="section-panel-heading"><div><h3>Cycle activity</h3><p>Small steps add up.</p></div><button class="icon-button" aria-label="More activity options">···</button></div>
+              <div class="activity-list" id="activity-list">
+                <div class="activity-row"><span class="activity-symbol activity-paid">✓</span><span class="activity-desc"><strong>Contribution received</strong><small>Cycle 07 · Your monthly contribution</small></span><span class="activity-amount">−$200.00</span><span class="activity-time">Today, 9:42 am</span></div>
+                <div class="activity-row"><span class="activity-symbol activity-lock">⌑</span><span class="activity-desc"><strong>Demo bid saved locally</strong><small>Cycle 07 · No ciphertext sent</small></span><span class="activity-amount muted-amount">••••••</span><span class="activity-time">Today, 8:16 am</span></div>
+                <div class="activity-row"><span class="activity-symbol activity-paid">✓</span><span class="activity-desc"><strong>Contribution received</strong><small>Cycle 07 · Amina K.</small></span><span class="activity-amount">+$200.00</span><span class="activity-time">Yesterday</span></div>
+              </div>
+            </article>
+            <article class="panel members-panel" id="members">
+              <div class="section-panel-heading"><div><h3>Your circle</h3><p>6 kind humans, one shared goal.</p></div><button class="text-button" id="all-members">See all <span>→</span></button></div>
+              <div class="member-list">
+                <div class="member-row"><span class="avatar avatar-peach">AK</span><span><strong>Amina K.</strong><small>Cycle 01 · Nairobi</small></span><span class="member-ready">On track</span></div>
+                <div class="member-row"><span class="avatar avatar-blue">LM</span><span><strong>Leo M.</strong><small>Cycle 02 · Accra</small></span><span class="member-ready">On track</span></div>
+                <div class="member-row"><span class="avatar avatar-pink">JT</span><span><strong>Jordan T.</strong><small>Cycle 03 · London</small></span><span class="member-ready">On track</span></div>
+                <div class="member-row"><span class="avatar avatar-lavender">SK</span><span><strong>You</strong><small>Cycle 04 · Your account</small></span><span class="member-ready">On track</span></div>
+              </div>
+            </article>
+          </section>
+          <section class="how-section" id="how-it-works">
+            <div><p class="eyebrow">BUILT FOR TRUST</p><h2>Tradition, with a layer of privacy.</h2><p>BlindCircle brings a familiar way of saving into a more private digital world.</p></div>
+            <div class="how-steps"><div><span>01</span><strong>Contribute together</strong><p>Members pool a predictable amount each cycle.</p></div><div><span>02</span><strong>Bid without revealing</strong><p>FHE can compare encrypted offers without exposing losing bids.</p></div><div><span>03</span><strong>Share the turn</strong><p>The winning member gets the pot; others receive their share of the discount.</p></div></div>
+          </section>
+          <footer class="footer"><a class="brand footer-brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>blindcircle<span class="brand-period">.</span></span></a><span>Built with care for the BNB Privacy Hackathon · Zama track</span><span>Local demo · no funds at risk</span></footer>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog id="result-dialog" class="result-dialog">
+      <button class="dialog-close" id="dialog-close" aria-label="Close">×</button>
+      <div class="result-confetti">✳</div><p class="eyebrow">CYCLE 07 · DEMO RESULT</p>
+      <h2>The circle chose.</h2><p class="result-copy">The highest discount wins. Losing offers stay hidden in this interface.</p>
+      <div class="winner-card"><span class="avatar avatar-blue" id="winner-avatar">LM</span><span><small>WINNING MEMBER</small><strong id="winner-name">Leo M.</strong></span></div>
+      <div class="result-payout"><span>Winning payout</span><strong id="winner-payout">$1,167.00</strong></div>
+      <div class="result-credit"><span>Each other member receives</span><strong id="member-credit">$6.60</strong></div>
+      <div class="result-note">Simulation only. No bids were encrypted and no transaction was sent.</div>
+      <button class="button-primary dialog-done" id="dialog-done">Got it</button>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
