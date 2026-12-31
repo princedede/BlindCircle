@@ -53,6 +53,6 @@ The frontend must encrypt each bid for the deployed `BlindCircleSealedBidding` a
 
 After `closeBidding`, a relayer can read `encryptedResultHandles()`, request public decryption for those two handles, and submit the returned encoded cleartexts and KMS proof to `revealResult`.
 
-The cleartext payload is two 32-byte ABI words in this order: `uint64 winningDiscountBps`, then `address winner`. The contract verifies the proof before writing either public result.
+The cleartext payload is `abi.encode(uint256[])` with exactly two entries in this order: winning discount basis points, then the winner address represented as `uint160`. The contract verifies the proof against the stored handles before writing either public result.
 
 No frontend encryption code, relayer integration, deployment script, or token settlement is included in this first contract layer.
