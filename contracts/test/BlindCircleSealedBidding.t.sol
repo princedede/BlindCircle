@@ -3,7 +3,7 @@ pragma solidity ^0.8.27;
 
 import {FhevmTest} from "forge-fhevm/FhevmTest.sol";
 import {BlindCircleSealedBidding} from "../src/BlindCircleSealedBidding.sol";
-import {externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
+import {FHE, euint64, eaddress, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 
 contract BlindCircleSealedBiddingTest is FhevmTest {
     BlindCircleSealedBidding internal auction;
@@ -129,7 +129,15 @@ contract BlindCircleSealedBiddingTest is FhevmTest {
         handles[0] = discountHandle;
         handles[1] = winnerHandle;
 
-        (uint256[] memory cleartexts, bytes memory proof) = publicDecrypt(handles);
-        auction.revealResult(abi.encodePacked(cleartexts), proof);
+        assertTrue(FHE.isPubliclyDecryptable(euint64.wrap(discountHandle)));
+        assertTrue(FHE.isPubliclyDecryptable(eaddress.wrap(winnerHandle)));
+
+        uint256[] memory cleartexts = new uint256[](2);
+        cleartexts[0] = decrypt(euint64.wrap(discountHandle));
+        cleartexts[1] = uint256(uint160(decrypt(eaddress.wrap(winnerHandle))));
+
+        bytes memory encodedCleartexts = abi.encode(cleartexts);
+        bytes memory proof = buildDecryptionProof(handles, encodedCleartexts);
+        auction.revealResult(encodedCleartexts, proof);
     }
 }
