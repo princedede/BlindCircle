@@ -6,11 +6,11 @@ This is the first on-chain privacy layer for BlindCircle. It implements sealed d
 
 `src/BlindCircleSealedBidding.sol` creates one fixed-membership bidding cycle:
 
-1. The organizer deploys a cycle with its member addresses.
-2. Each member can submit one encrypted discount offer.
+1. The organizer deploys a cycle with its member addresses. The bidding deadline is set to `block.timestamp + BIDDING_PERIOD` (`1 days`).
+2. Each member can submit one encrypted discount offer before `biddingDeadline`.
 3. The contract checks the encrypted offer against the allowed range of 1 to 2,000 basis points. An out-of-range offer is converted to encrypted zero, without exposing which offer was invalid.
 4. The contract compares offers while encrypted. A strictly greater offer replaces the current winner, so the first submitted offer wins a tie.
-5. The organizer closes bidding after at least two members have submitted.
+5. Before `biddingDeadline`, only the organizer can close bidding once at least two members have submitted. Once `biddingDeadline` is reached, **anyone** can call `closeBidding()` (preventing an inactive organizer from stalling the cycle).
 6. Only the winning discount and winner address are marked for public decryption.
 7. Anyone may submit the KMS decryption proof. The contract verifies it against the exact two handles it stored, then publishes the verified result.
 
@@ -18,7 +18,7 @@ The member list and bid submission activity are public chain metadata. Individua
 
 ## Deliberate scope boundary
 
-This contract does **not** custody member contributions, transfer stablecoins, calculate or distribute payouts, or provide a complete rotating savings implementation. The current browser demo remains a separate simulation. Do not use real funds with this contract.
+This contract does **not** custody member contributions, transfer stablecoins, calculate or distribute payouts, or provide a complete rotating savings implementation. Do not use real funds with this contract.
 
 Before integrating token settlement, the project still needs a reviewed economic specification covering contribution funding, payout math, failed or missing contributions, refunds, cancellation, organizer powers, and the precise relationship between the winning discount and member credits.
 
@@ -41,18 +41,36 @@ forge test -vvv
 
 The pinned dependencies and remappings are in `foundry.toml`. The tests use Zama's FHEVM Foundry test harness. That harness emulates encrypted operations for deterministic local tests; it is not a substitute for testnet testing with the live coprocessor, Gateway, and KMS.
 
-## BNB deployment
+## BNB Smart Chain Testnet deployment
 
-The contract inherits `ZamaMultiChainConfig`, which selects the Zama configuration from `block.chainid`. This supports the local Foundry test environment and supported BNB networks without hard-coding protocol addresses. Do not deploy until the target network is confirmed against the current hackathon requirements and the official Zama network registry.
+The contract inherits `ZamaMultiChainConfig`, which selects the Zama host configuration from `block.chainid` (supporting BNB Chain Testnet `97`, BNB Chain Mainnet `56`, and local `31337`).
 
-Use a dedicated test wallet and testnet only. Never commit private keys, seed phrases, RPC secrets, or relayer credentials.
+Use a dedicated test wallet funded with testnet BNB (`tBNB`) only. Never commit private keys, seed phrases, RPC secrets, or relayer credentials.
+
+```sh
+cd contracts
+export ORGANIZER_ADDRESS="0xYourOrganizerAddress"
+export MEMBER_ADDRESSES="0xMember1,0xMember2,0xMember3"
+export CYCLE_ID=1
+
+forge script script/DeployBlindCircle.s.sol:DeployBlindCircle \
+  --rpc-url https://bsc-testnet.bnbchain.org \
+  --account your-testnet-keystore \
+  --broadcast \
+  --verify \
+  --etherscan-api-key "$BSCSCAN_API_KEY"
+```
+
+After deployment:
+1. Copy the logged contract address into `BLINDCIRCLE_CONTRACT_ADDRESS` in Vercel project settings (with `BLINDCIRCLE_CHAIN_ID=97`).
+2. Redeploy Vercel so `/api/config` switches the frontend from local demo mode to live BNB Testnet mode.
+3. Run an end-to-end check with separate member wallets (encrypt bid → submit → close → public decrypt via Zama KMS → `revealResult`).
 
 ## Integration contract
 
-The frontend must encrypt each bid for the deployed `BlindCircleSealedBidding` address using the official Zama client SDK, then pass the external encrypted handle and input proof to `submitBid`.
+The frontend uses the current Zama SDK (`@zama-fhe/sdk` v3.10+, bundled from `src/chain-client.js`) with the built-in `bscTestnet` preset (chain ID `97`, relayer `https://relayer.testnet.zama.org`, no API key required on testnet):
 
-After `closeBidding`, a relayer can read `encryptedResultHandles()`, request public decryption for those two handles, and submit the returned encoded cleartexts and KMS proof to `revealResult`.
+- `sdk.encrypt({ values: [{ value: BigInt(bps), type: "euint64" }], contractAddress, userAddress })` produces `(encryptedValues[0], inputProof)` for `submitBid`.
+- After `closeBidding()`, `sdk.decryption.decryptPublicValues([discountHandle, winnerHandle])` returns `{ abiEncodedClearValues, decryptionProof }` to pass straight into `revealResult`.
 
-The cleartext payload is two ABI words in this order: `uint64 winningDiscountBps`, then `address winner`. The Zama Foundry harness exposes this as `Plaintexts.abiEncoded()`. The contract verifies the proof against the stored handles before writing either public result.
-
-No frontend encryption code, relayer integration, deployment script, or token settlement is included in this first contract layer.
+The cleartext payload is two ABI words in this order: `uint64 winningDiscountBps`, then `address winner`. The contract verifies the KMS signature against the stored handles before writing either public result.

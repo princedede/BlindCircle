@@ -8,9 +8,15 @@
   },
   "scripts": {
     "start": "node server.js",
+    "build": "node scripts/build-web.mjs",
     "test": "node --test"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.1"
+    "@neondatabase/serverless": "^1.0.1",
+    "@zama-fhe/sdk": "^3.10.0",
+    "viem": "^2.58.18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
