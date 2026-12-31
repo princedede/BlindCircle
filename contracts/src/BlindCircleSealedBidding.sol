@@ -2,7 +2,7 @@
 pragma solidity ^0.8.27;
 
 import {FHE, ebool, euint64, eaddress, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
-import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
+import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title BlindCircleSealedBidding
 /// @notice Sealed discount bidding for one fixed-membership savings cycle.
